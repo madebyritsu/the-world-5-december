@@ -10,12 +10,23 @@
 // It draws nothing and rolls no dice, so two runs write identical
 // bytes.
 //
+// The copy must be byte-identical: the grader scores the file that
+// lands in /output, so a missing or empty source must fail loudly
+// here instead of silently producing a broken entry.
+//
 // Local run:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from "node:fs";
+import { copyFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const OUTPUT = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const SOURCE = new URL("./entry.png", import.meta.url);
+
+if (!existsSync(SOURCE)) {
+  throw new Error("entry.png is missing beside main.ts; nothing to copy");
+}
+if (statSync(SOURCE).size === 0) {
+  throw new Error("entry.png is empty; refusing to copy a blank entry");
+}
 
 copyFileSync(SOURCE, join(OUTPUT, "entry.png"));
